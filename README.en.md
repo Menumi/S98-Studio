@@ -4,6 +4,8 @@
 
 An unofficial desktop alternative to S98 Driver for the **JINGSU S98, USB revision 0104**. The app interface is in Russian. The Windows build runs locally without the vendor utility, Python, Node.js or an external video converter.
 
+<sub>Built with help from <strong>Astra 6.3</strong>. The cost? Two five-hour usage quotas.</sub>
+
 ![S98 Studio RGB editor with the Sunset preset](docs/colors.png)
 
 ## Quick start
