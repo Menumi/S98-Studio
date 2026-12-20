@@ -1,0 +1,139 @@
+/* S98 Studio — расширение RGB-редактора: галерея пресетов, свёрнутые блоки
+   (форма градиента, слои, фото → палитра), пипетка, слои. Префикс .rgb-.
+   Подключается родителем опционально; без него редактор остаётся работоспособным
+   на базовых стилях rgb.css. Тема: #101214 / #191d21 / #30353c, акцент #8af0c9. */
+
+/* --- галерея миниатюр пресетов --- */
+.rgb-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+}
+
+.rgb-gallery[hidden] { display: none; }
+
+.rgb-gallery-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #30353c;
+  border-radius: 8px;
+  background: #191d21;
+  color: #eff2f5;
+  cursor: pointer;
+  text-align: left;
+}
+
+.rgb-gallery-item:hover { border-color: #8af0c9; }
+
+.rgb-thumb {
+  height: 26px;
+  border-radius: 5px;
+  border: 1px solid #30353c;
+  background: #101214;
+}
+
+.rgb-thumb-name {
+  font-size: 11px;
+  color: #9da8b4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- свёрнутые блоки инструментов --- */
+.rgb-fold {
+  border: 1px solid #30353c;
+  border-radius: 8px;
+  background: #15181c;
+}
+
+.rgb-fold > summary {
+  cursor: pointer;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: #eff2f5;
+  user-select: none;
+  list-style: none;
+}
+
+.rgb-fold > summary::-webkit-details-marker { display: none; }
+.rgb-fold > summary::marker { content: ''; }
+
+.rgb-fold > summary::before {
+  content: '▸ ';
+  color: #9da8b4;
+}
+
+.rgb-fold[open] > summary::before { content: '▾ '; }
+
+.rgb-fold > .row,
+.rgb-fold > .rgb-check,
+.rgb-fold > .rgb-hint {
+  margin: 0 10px 8px;
+}
+
+.rgb-fold > .rgb-layer-list { margin: 8px 10px 0; }
+.rgb-fold > .rgb-layer-list:empty { margin: 0; }
+
+.rgb-fold .rgb-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #eff2f5;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.rgb-fold .rgb-check input { accent-color: #8af0c9; }
+
+.rgb-photo-count { flex: 1 1 auto; min-width: 0; }
+
+/* --- слои градиента --- */
+.rgb-layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rgb-layer-row {
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.rgb-layer-vis {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #8af0c9;
+}
+
+.rgb-layer-name {
+  flex: 1 1 auto;
+  min-width: 40px;
+  font-size: 12px;
+  padding: 3px 6px;
+}
+
+.rgb-layer-row .rgb-small {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+}
+
+/* --- пипетка --- */
+.rgb-eye.is-active {
+  border-color: #8af0c9;
+  color: #8af0c9;
+  background: rgba(138, 240, 201, 0.08);
+}
+
+/* --- адаптация --- */
+@media (max-width: 760px) {
+  .rgb-gallery { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+  .rgb-layer-row { flex-wrap: wrap; }
+  .rgb-layer-name { flex: 1 1 120px; }
+}

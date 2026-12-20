@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>S98 Studio</title>
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#c0ffe0"/><stop offset=".48" stop-color="#8af0c9"/><stop offset="1" stop-color="#47dcc5"/>
+    </linearGradient>
+    <linearGradient id="skirt" x2="0" y2="1">
+      <stop stop-color="#244841"/><stop offset="1" stop-color="#112329"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#skirt)" stroke="#102329" stroke-width="6" d="M65 12h126q38 0 42 39l15 143q5 49-41 49H49q-46 0-41-49L23 51q4-39 42-39Z"/>
+  <path fill="#337f73" d="M11 193 25 52l11 133-21 34q-6-10-4-26Z"/>
+  <path fill="#215851" d="M245 193 231 52l-11 133 21 34q6-10 4-26Z"/>
+  <path fill="url(#face)" stroke="#102329" stroke-width="6" d="M63 12h130q35 0 38 35l6 111q2 42-39 42H58q-41 0-39-42l6-111q3-35 38-35Z"/>
+  <path fill="none" stroke="#e1ffed" stroke-width="4" stroke-linecap="round" opacity=".8" d="m30 94 3-46q2-28 31-28h124"/>
+  <path fill="#102329" d="M201 45H102L69 74v29l17 17h67v7l-12 11H75l-24 29h102l34-30v-29l-17-17h-67v-7l12-10h62Z"/>
+  <rect x="93" y="216" width="70" height="9" rx="4.5" fill="#8af0c9"/>
+</svg>

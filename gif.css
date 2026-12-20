@@ -1,0 +1,157 @@
+/* S98 Studio — стили GIF-редактора. Все классы с префиксом gif-.
+   Палитра и общие классы (.panel, .row, button, select, input, .muted, .eyebrow)
+   задаются родителем; здесь только раскладка и специфика редактора. */
+
+.gif-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.gif-wrap * { box-sizing: border-box; }
+
+.gif-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gif-toolbar { flex-wrap: wrap; }
+.gif-space { flex: 1 1 auto; }
+
+.gif-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #9da8b4;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.gif-label input[type="range"] { width: 110px; }
+.gif-label select { min-width: 110px; }
+
+.gif-name {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.gif-zoomval, .gif-speedval { min-width: 44px; text-align: right; }
+
+/* Сцена предпросмотра: экран 240x135, отображается x3 */
+.gif-stage {
+  position: relative;
+  justify-content: center;
+  padding: 14px;
+  background: #191d21;
+  border: 1px solid #30353c;
+  border-radius: 8px;
+  min-height: 0;
+}
+
+.gif-canvas {
+  width: 720px;
+  max-width: 100%;
+  aspect-ratio: 240 / 135;
+  height: auto;
+  background: #101214;
+  border: 1px solid #30353c;
+  border-radius: 4px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.gif-canvas:active { cursor: grabbing; }
+
+.gif-hint {
+  position: absolute;
+  inset: auto 0 10px 0;
+  text-align: center;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.gif-controls { flex-wrap: wrap; }
+.gif-scrub { flex: 1 1 160px; min-width: 120px; }
+.gif-time { white-space: nowrap; font-size: 12px; }
+
+.gif-trim { flex-wrap: wrap; }
+.gif-trim .gif-label { flex: 1 1 180px; }
+.gif-trim .gif-label input[type="range"] { flex: 1 1 100px; width: auto; min-width: 80px; }
+
+/* Лента кадров */
+.gif-striprow { min-height: 0; }
+
+.gif-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  background: #191d21;
+  border: 1px solid #30353c;
+  border-radius: 8px;
+  overflow-y: auto;
+  max-height: 120px;
+  min-height: 40px;
+  flex: 1 1 auto;
+}
+
+.gif-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.gif-cell:hover { border-color: #30353c; }
+
+.gif-cell.gif-cur {
+  border-color: #8af0c9;
+  background: rgba(138, 240, 201, 0.06);
+}
+
+.gif-thumb {
+  width: 48px;
+  height: 27px;
+  background: #101214;
+  border-radius: 2px;
+  display: block;
+}
+
+.gif-cellms { font-size: 10px; line-height: 1; }
+
+.gif-stats { font-size: 12px; }
+
+.gif-actions {
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.gif-wrap .hidden { display: none !important; }
+
+/* Адаптация: 840x540 и ниже, вплоть до 380px */
+@media (max-width: 900px) {
+  .gif-canvas { width: 100%; max-width: 560px; }
+  .gif-actions { justify-content: stretch; }
+  .gif-actions button { flex: 1 1 auto; }
+}
+
+@media (max-width: 480px) {
+  .gif-label input[type="range"] { width: 80px; }
+  .gif-name { max-width: 140px; }
+  .gif-strip { max-height: 90px; }
+}

@@ -1,0 +1,14 @@
+#usb-confirm{width:min(450px,calc(100vw - 28px));max-width:none;padding:24px;color:inherit;font:inherit;border-color:#3a424a;box-shadow:0 20px 70px #0008}
+#usb-confirm .eyebrow{color:var(--accent)}
+#usb-confirm h2{font-size:21px;line-height:1.24;letter-spacing:-.4px;margin:9px 0 12px;font-weight:600}
+#usb-message{white-space:pre-line;line-height:1.5;margin:0;color:#dce1e6}
+#usb-hint{margin:10px 0 18px;font-size:13px}
+.usb-choice{display:flex;align-items:flex-start;gap:11px;padding:15px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px;font-weight:600}
+.usb-choice input{width:17px;height:17px;flex:none;margin:2px 0 0;cursor:pointer}
+.usb-choice small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:3px;line-height:1.45}
+.usb-actions{justify-content:flex-end;margin-top:6px}
+.usb-actions button{min-width:105px;min-height:40px}
+#usb-reset{color:var(--accent);border:1px solid #406653;background:#20332d;padding:5px 9px;font-size:12px}
+#usb-reset:hover{background:#29473e}
+@media(max-width:980px){header:has(#usb-reset:not([hidden])) nav button{padding-inline:6px;font-size:13px}header:has(#usb-reset:not([hidden])){padding-inline:2%}}
+@media(max-width:480px){#usb-confirm{padding:18px}.usb-actions button{flex:1;min-height:44px}}

@@ -1,0 +1,38 @@
+/* Тестер клавиатуры — всё скоупится в section#tester.
+   Цвета через CSS-переменные: берутся из оболочки (--accent, --line, --panel,
+   --muted), с тёмными значениями по умолчанию; светлая тема — через
+   prefers-color-scheme для автономного просмотра в браузере. */
+#tester{--kt-accent:var(--accent,#8af0c9);--kt-line:var(--line,#30353c);--kt-panel:var(--panel,#191d21);
+--kt-muted:var(--muted,#9da8b4);--kt-text:var(--text,#eff2f5);--kt-bg:#101214;
+--kt-key:linear-gradient(#2c3238,#23292f);--kt-key-line:#404850;--kt-on:#1d4a3a;--kt-hit:#233b33;
+--kt-warn:#e8b96f;--kt-shadow:#0f1215}
+[data-theme=light] #tester{--kt-bg:#f3f5f7;--kt-panel:#ffffff;
+--kt-key:linear-gradient(#e8ecef,#dde2e7);--kt-key-line:#b7c0c9;--kt-on:#bfeeda;--kt-hit:#dff2ea;
+--kt-warn:#a4691a;--kt-shadow:#00000022;--kt-text:#1c2226;--kt-muted:#5a646d}
+#tester{color:var(--kt-text)}
+#tester .kt-top{margin:0 0 14px;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#tester .kt-tools{gap:6px;flex-wrap:wrap}
+#tester #kt-reset:disabled{opacity:.55;cursor:default}
+#tester .kt-stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+#tester .kt-stat{flex:1 1 120px;min-width:120px;background:var(--kt-panel);border:1px solid var(--kt-line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+#tester .kt-stat b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+#tester .kt-stat .muted{font-size:12px}
+#tester .kt-keyboard{padding:16px 18px}
+#tester .kt-caption{justify-content:space-between;margin:0 0 12px}
+#tester .kt-caption b{font-size:15px;font-weight:600}
+#tester .kt-scroll{overflow:auto;padding:4px;margin:0 -4px}
+#tester .kt-board{position:relative;min-width:520px;container-type:inline-size}
+#tester .kt-key{position:absolute;background:var(--kt-key);border:1px solid var(--kt-key-line);border-radius:clamp(4px,.75cqw,10px);display:grid;place-content:center;justify-items:center;gap:1px;overflow:hidden;font-size:clamp(9px,1.4cqw,17px);font-weight:500;line-height:1.1;box-shadow:0 2px 0 var(--kt-shadow);user-select:none;pointer-events:none;transition:background .08s,border-color .08s,transform .08s}
+#tester .kt-key span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tester .kt-key small{font-size:.72em;font-weight:600;color:var(--kt-accent);min-height:1em;font-variant-numeric:tabular-nums}
+#tester .kt-key.hit{background:var(--kt-hit)}
+#tester .kt-key.on{background:var(--kt-on);border-color:var(--kt-accent);color:var(--kt-accent);transform:translateY(1px);box-shadow:0 1px 0 var(--kt-shadow)}
+#tester .kt-key.nofn{background:repeating-linear-gradient(130deg,var(--kt-bg) 0 4px,var(--kt-panel) 4px 6px);color:var(--kt-muted);border-style:dashed}
+#tester .kt-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}
+#tester .kt-dups,#tester .kt-note{padding:14px 16px}
+#tester .kt-dups .eyebrow,#tester .kt-note .eyebrow{margin:0 0 8px}
+#tester .kt-duplist{font-size:13px;line-height:1.45}
+#tester .kt-duplist.kt-warn{color:var(--kt-warn)}
+#tester .kt-note ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:12.5px;line-height:1.45}
+@media(max-width:900px){#tester .kt-bottom{grid-template-columns:1fr}}
+@media(max-width:600px){#tester .kt-stat{min-width:calc(50% - 5px)}#tester .kt-keyboard{padding:12px}#tester .kt-board{min-width:560px}#tester .kt-top{gap:8px}}

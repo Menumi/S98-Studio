@@ -1,0 +1,130 @@
+/* S98 Studio — дополнительные стили GIF-редактора (gif-extra.css).
+   Только раскладка и специфика редактора; палитра и общие классы — у родителя.
+   Панель инструментов, текстовый слой, компактный свёртываемый режим. */
+
+/* Панель инструментов над сценой */
+.gif-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  background: #191d21;
+  border: 1px solid #30353c;
+  border-radius: 8px;
+  min-width: 0;
+  color: #eff2f5;
+}
+
+.gif-tools[disabled] { opacity: 0.45; }
+
+.gif-tools .gif-tools-toggle {
+  align-self: flex-start;
+  font-size: 12px;
+}
+
+.gif-tools-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Свёрнутый режим: остаётся одна кнопка */
+.gif-tools.gif-folded .gif-tools-body { display: none; }
+
+.gif-tools .eyebrow {
+  margin-top: 2px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gif-tools .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gif-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #9da8b4;
+  white-space: nowrap;
+}
+
+.gif-tools input[type="range"] { width: 110px; }
+.gif-tools input[type="text"] { min-width: 160px; flex: 1 1 180px; }
+.gif-tools input[type="color"] { width: 34px; height: 24px; padding: 0; border: 1px solid #30353c; background: #101214; }
+.gif-tools input[type="number"] { width: 64px; }
+
+.gif-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #9da8b4;
+  cursor: pointer;
+}
+
+/* Нажатое состояние переключателей (Отразить/Реверс/Бумеранг) */
+.gif-tools button[aria-pressed="true"] {
+  border-color: #8af0c9;
+  color: #8af0c9;
+}
+
+/* Секция текста */
+.gif-toolsec {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gif-toolsec > summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: #9da8b4;
+  user-select: none;
+  list-style-position: inside;
+}
+
+.gif-toolsec > summary:hover { color: #eff2f5; }
+.gif-toolsec[open] > summary { color: #8af0c9; }
+
+.gif-toolsec input[type="text"] {
+  background: #101214;
+  border: 1px solid #30353c;
+  border-radius: 4px;
+  color: #eff2f5;
+  padding: 4px 8px;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 12px;
+}
+
+/* Кнопки отмены/возврата в выключенном состоянии */
+.gif-tools button:disabled { opacity: 0.45; cursor: default; }
+#gif .gif-tools,.rgb-editor .rgb-fold,.rgb-editor .rgb-layer-name,#gif .gif-toolsec input[type=text]{color:inherit;background:var(--panel);border-color:var(--line)}
+#gif .gif-tools label,#gif .gif-toolsec summary,.rgb-editor .rgb-fold label,.rgb-editor .rgb-thumb-name{color:var(--muted)}
+#gif .gif-toolsec[open] summary,.rgb-editor .rgb-fold summary{color:var(--accent)}
+.rgb-editor .rgb-layer-name{border:1px solid var(--line);border-radius:4px;padding:4px}
+@media(min-width:801px){#gif .gif-tools{max-height:clamp(340px,51vh,580px);overflow-y:auto;scrollbar-width:thin}#gif .gif-tools .row{gap:5px}#gif .gif-tools button{padding:5px 7px;font-size:12px}}
+
+/* Компактные ширины в узком окне */
+@media (max-width: 900px) {
+  .gif-tools input[type="range"] { width: 90px; }
+  .gif-tools input[type="text"] { min-width: 120px; }
+}
+
+@media (max-width: 480px) {
+  .gif-tools { padding: 8px; gap: 6px; }
+  .gif-tools input[type="range"] { width: 72px; }
+  .gif-tools input[type="number"] { width: 54px; }
+  .gif-tools .row { gap: 6px; }
+}
