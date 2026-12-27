@@ -16,7 +16,10 @@ import transport
 def run():
     errors = []
     sent = []
-    api = app.Api(lambda title, msg: app.ask_window(w, title, msg))
+    api = app.Api(
+        lambda title, msg: app.ask_window(w, title, msg),
+        ask_radio=lambda title, msg: app.ask_window(w, title, msg, True),
+    )
     w = webview.create_window(
         "S98 Studio · Тест без USB",
         html=Path("studio.html").read_text("utf8"),
@@ -80,8 +83,37 @@ def run():
             js('document.getElementById("usb-no").click()')
             until('document.getElementById("toast").textContent.includes("отменена")')
             assert len(sent) == 3
+            from test_radio import ACK, Receiver
+
+            fake = Receiver()
+            fake.replies.append(ACK)
+            with (
+                patch.object(transport, "connected", side_effect=ValueError),
+                patch.object(transport.hid, "enumerate", return_value=fake.rows),
+                patch.object(transport.hid, "device", return_value=fake),
+            ):
+                js("window.dispatchEvent(new Event('pywebviewready'))")
+                until('!document.getElementById("radio-charge").hidden')
+                js(send)
+                until(show)
+                assert js('document.querySelector(".usb-choice").hidden')
+                assert "2,4" in js(
+                    'document.querySelector("#usb-confirm .eyebrow").textContent'
+                )
+                js('document.getElementById("usb-no").click()')
+                until(
+                    'document.getElementById("toast").textContent.includes("отменена")'
+                )
+                assert not fake.tx
+                js(send)
+                until(show)
+                js('document.getElementById("usb-yes").click()')
+                until(
+                    'document.getElementById("radio-charge").textContent.includes("100")'
+                )
+                assert len(fake.tx) == 2 and fake.tx[-1][1:4] == bytes.fromhex("051000")
             print(
-                "WebView2: cancel, once, remember, skip and reset passed (mock transport)"
+                "WebView2: USB confirmation preferences, radio cancel, confirm and charge passed (mock HID)"
             )
         except Exception:
             errors.append(traceback.format_exc())

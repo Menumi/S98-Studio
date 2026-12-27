@@ -16,6 +16,20 @@ const b=await chromium.launch({channel:'msedge',headless:true});try{
 
  }
  await p.click('#send-effect');await p.waitForSelector('#toast:not([hidden])',{timeout:3000});assert.match(await p.innerText('#toast'),/EXE|Windows|Studio/i);
- assert.deepEqual(errors,[]); console.log('Shell + offline guard passed');
+ await p.evaluate(()=>{
+  window.calls=[];
+  window.pywebview={api:{status:async()=>({usb:false,radio:true,always:true}),radio_charge:async()=>({charge:83,state:'ok'}),radio_effect:async()=>{calls.push('radio');return {state:'ok',charge:81,message:'OK'}},apply:async()=>calls.push('usb')}};
+  window.dispatchEvent(new Event('pywebviewready'));
+ });
+ await p.waitForSelector('#radio-charge:visible',{timeout:2000});
+ await p.click('#radio-charge');await p.waitForFunction(()=>document.querySelector('#radio-charge').textContent.includes('83'));
+ await p.click('#send-effect');await p.waitForFunction(()=>document.querySelector('#radio-charge').textContent.includes('81'));
+ assert.equal(await p.evaluate(()=>sendRgb({})),false);
+ assert.deepEqual(await p.evaluate(()=>calls),['radio']);
+ await p.evaluate(()=>{window.pywebview.api.status=async()=>({usb:true,radio:false,always:true})});
+ await p.click('#send-effect');
+ assert.deepEqual(await p.evaluate(()=>calls),['radio']);
+ assert.match(await p.innerText('#toast'),/изменилось/);
+ assert.deepEqual(errors,[]); console.log('Shell, offline guard, battery and radio-only effect routing passed');
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

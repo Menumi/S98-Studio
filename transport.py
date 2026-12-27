@@ -16,7 +16,7 @@ def connected():
     return select_usb(hid.enumerate(0x05AC, 0x024F))
 
 
-def effect_plan(mode, brightness, speed=3, color="#ff8000", rainbow=False, direction=0):
+def effect_data(mode, brightness, speed=3, color="#ff8000", rainbow=False, direction=0):
     if (
         any(type(x) != int for x in (mode, brightness, speed, direction))
         or not 0 <= mode <= 19
@@ -33,7 +33,11 @@ def effect_plan(mode, brightness, speed=3, color="#ff8000", rainbow=False, direc
     mode_data[1:4] = bytes.fromhex(color[1:])
     mode_data[8:12] = bytes((rainbow, brightness, speed, direction))
     mode_data[14:16] = b"\xaa\x55"
-    return _light(mode_data)
+    return bytes(mode_data[:16])
+
+
+def effect_plan(*args, **kwargs):
+    return _light(effect_data(*args, **kwargs).ljust(64, b"\0"))
 
 
 @contextmanager

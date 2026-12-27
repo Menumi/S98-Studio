@@ -7,6 +7,8 @@
 .usb-choice input{width:17px;height:17px;flex:none;margin:2px 0 0;cursor:pointer}
 .usb-choice small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:3px;line-height:1.45}
 .usb-actions{justify-content:flex-end;margin-top:6px}
+#usb-confirm .usb-choice[hidden],#radio-charge[hidden]{display:none}
+#radio-charge{padding:5px 9px;border:1px solid var(--line);font-size:12px;color:var(--accent);white-space:nowrap}
 .usb-actions button{min-width:105px;min-height:40px}
 #usb-reset{color:var(--accent);border:1px solid #406653;background:#20332d;padding:5px 9px;font-size:12px}
 #usb-reset:hover{background:#29473e}

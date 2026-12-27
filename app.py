@@ -7,10 +7,11 @@ from queue import Empty, Queue
 
 import webview
 
+import radio
 from keymap import validate_profile
 from legacy import Legacy
 from studio_library import Library, record
-from transport import Service, rgb_plan
+from transport import Service, effect_data, exclusive, rgb_plan
 from workspace import Workspace, note_light
 
 
@@ -31,11 +32,11 @@ def export_bytes(ext, raw):
     return data
 
 
-def ask_window(window, title, message):
+def ask_window(window, title, message, wireless=False):
     # Service.apply runs on a pywebview worker. Leave the UI thread free.
     reply = Queue()
     window.evaluate_js(
-        f"window.askUSB({json.dumps(title)}, {json.dumps(message)})",
+        f"window.askUSB({json.dumps(title)}, {json.dumps(message)}, {json.dumps(wireless)})",
         callback=reply.put,
     )
     try:
@@ -93,8 +94,9 @@ class Api(Service, Library, Workspace, Legacy):
                 )
         return result
 
-    def __init__(self, ask, *, smoke=False):
+    def __init__(self, ask, *, smoke=False, ask_radio=None):
         self._ask = ask
+        self._ask_radio = ask_radio or ask
         self._smoke = smoke
         self._choice = Path(
             os.environ["LOCALAPPDATA"], "S98 Studio", "usb-confirmation.txt"
@@ -108,7 +110,55 @@ class Api(Service, Library, Workspace, Legacy):
             return False
 
     def status(self):
-        return dict(super().status(), always=self._always())
+        state = super().status()
+        try:
+            receiver = not state["usb"] and bool(radio.receiver())
+        except OSError:
+            receiver = False
+        return dict(state, radio=receiver, always=self._always())
+
+    def radio_charge(self):
+        if self._smoke or not self._lock.acquire(False):
+            return dict(state="cancel")
+        try:
+            with exclusive(), radio.opened(radio.receiver()) as dev:
+                return dict(state="ok", charge=radio.charge(dev))
+        except Exception as err:
+            return dict(state="error", message=str(err))
+        finally:
+            self._lock.release()
+
+    def radio_effect(self, payload):
+        if self._smoke or not self._lock.acquire(False):
+            return dict(state="cancel")
+        try:
+            self._status = (0, 0)
+            data = effect_data(**payload)
+            path = radio.receiver()
+            if not path:
+                raise OSError("Не найден единственный совместимый приёмник S98.")
+            title = "Включить эффект?" if data[0] else "Выключить подсветку?"
+            msg = (
+                "Убедитесь, что к приёмнику подключена именно JINGSU S98. "
+                "Модель клавиатуры не определяется по радио. Изменится только режим подсветки."
+            )
+            if self._ask_radio(title, msg) != "once":
+                return dict(state="cancel")
+            with exclusive(), radio.opened(path) as dev:
+                level = radio.charge(dev)
+                if level < 10:
+                    raise OSError("Заряд ниже 10 %. Подключите S98 кабелем.")
+                radio.set_effect(dev, data)
+            message = "Приёмник подтвердил команду подсветки."
+            try:
+                note_light("effect", payload)
+            except Exception:
+                message = "Команда подтверждена, но не удалось обновить обзор."
+            return dict(state="ok", charge=level, message=message)
+        except Exception as err:
+            return dict(state="error", message=str(err))
+        finally:
+            self._lock.release()
 
     def reset_confirmation(self):
         self._choice.unlink(missing_ok=True)
@@ -227,7 +277,11 @@ def start_webview(**options):
 
 def main():
     smoke = "--check" in sys.argv
-    api = Api(lambda title, msg: ask_window(w, title, msg), smoke=smoke)
+    api = Api(
+        lambda title, msg: ask_window(w, title, msg),
+        smoke=smoke,
+        ask_radio=lambda title, msg: ask_window(w, title, msg, True),
+    )
     html = Path(__file__).with_name("studio.html").read_text("utf8")
     html = html.replace('<html lang="ru">', '<html lang="ru" data-native>')
     if "--keys" in sys.argv:

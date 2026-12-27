@@ -11,8 +11,11 @@ window.saveScheme=map=>save('json',new TextEncoder().encode(JSON.stringify(map,n
 window.decodeGif=s98Media.decodeGif;
 window.exportGif=async frames=>{toast('Подготовка GIF…');await new Promise(r=>setTimeout(r,40));return save('gif',s98Media.encodeGif(frames))};
 const dialog=$('#usb-confirm'),always=$('#usb-always'),reset=$('#usb-reset');
-window.askUSB=(title,message)=>{
+window.askUSB=(title,message,wireless=false)=>{
  if(dialog.open)return Promise.resolve('cancel');
+ dialog.querySelector('.eyebrow').textContent=wireless?'S98 Studio  /  2,4 ГГц':'S98 Studio  /  Запись по USB';
+ dialog.querySelector('.usb-choice').hidden=wireless;
+ $('#usb-hint').textContent=wireless?'Закройте S98 Driver. Если клавиатура спит, нажмите любую клавишу перед записью.':'Закройте штатную программу и не отключайте кабель до конца записи.';
  $('#usb-title').textContent=title;
  $('#usb-message').textContent=message;
  always.checked=false;
@@ -38,16 +41,56 @@ reset.onclick=async()=>{
  }catch{toast('Не удалось вернуть запросы. Проверьте права на папку S98 Studio.')}
 };
 const progress=$('#progress');progress.oncancel=e=>e.preventDefault();
+const device=$('#device'),charge=document.createElement('button');
+charge.id='radio-charge';charge.hidden=true;charge.title='Запросить заряд клавиатуры по радиоканалу';
+device.after(charge);
+let lastCharge=0;
+function showCharge(value){
+ lastCharge=value?Date.now():0;
+ charge.textContent=value?`${value} %`:'Проверить заряд';
+ charge.title=value?'Последнее измерение. Нажмите, чтобы обновить.':'Запросить заряд клавиатуры по радиоканалу';
+}
+charge.onclick=async()=>{
+ if(busy||!api())return;
+ busy=true;charge.disabled=true;charge.textContent='Запрос…';
+ try{
+  const result=await api().radio_charge();showCharge(result.charge);
+  if(!result.charge)toast(result.message||'Не удалось проверить заряд.');
+ }catch{showCharge();toast('Приёмник не отвечает.')}
+ finally{busy=false;charge.disabled=false;status()}
+};
 async function status(){if(!api())return;try{
- const s=await api().status();reset.hidden=s.always!==true;reset.disabled=busy;$('#device').textContent=s.usb?'S98  ·  USB':'Нет связи по USB';$('#device').classList.toggle('usb',s.usb);
+ const s=await api().status();
+ if(!busy){
+  const rf=!s.usb&&s.radio===true;
+  reset.hidden=rf||s.always!==true;reset.disabled=false;
+  device.textContent=s.usb?'S98  ·  USB':rf?'Приёмник · 2,4 ГГц':'Нет связи с S98';
+  device.classList.toggle('usb',!!s.usb||rf);
+  charge.hidden=!rf;
+  if(!rf||Date.now()-lastCharge>120000)showCharge();
+  $('#send-effect').textContent=rf?'Применить по 2,4 ГГц':'Включить на клавиатуре';
+ }
  if(busy&&s.busy&&s.progress[1]){if(!progress.open)progress.showModal();const [i,n]=s.progress;$('progress').max=n;$('progress').value=i;$('#count').textContent=`${Math.round(i/n*100)} %   ·   ${i} / ${n}`}
- }catch{ $('#device').textContent='Нет связи' }}
+ }catch{device.textContent='Нет связи';charge.hidden=true;device.classList.remove('usb')}}
 async function send(action,payload){
  if(!api()){toast('Для записи по USB откройте S98 Studio.exe в Windows.');return false}
  if(busy)return false;
  busy=true;let timer;
- try{if(!(await api().status()).usb){toast('Подключите S98 по USB.');return false}
- timer=setInterval(status,450);const result=await api().apply(action,payload);
+ try{
+ const shownRadio=!charge.hidden;
+ const connection=await api().status();let result;
+ if(shownRadio!==(!connection.usb&&connection.radio===true)){
+  toast('Подключение изменилось. Проверьте режим связи и нажмите ещё раз.');return false
+ }
+ if(!connection.usb){
+  if(!connection.radio||action!=='effect'){
+   toast(connection.radio?'По 2,4 ГГц доступны эффекты и заряд. Для этой операции подключите S98 по USB.':'Подключите S98 по USB или через приёмник 2,4 ГГц.');return false
+  }
+  result=await api().radio_effect(payload);
+  if(result.state!=='cancel')showCharge(result.charge);
+ }else{
+  timer=setInterval(status,450);result=await api().apply(action,payload);
+ }
  if(result.state==='ok')window.dispatchEvent(new CustomEvent('studio-sent',{detail:{action,payload}}));
  toast(result.state==='cancel'?'Запись отменена':result.message);return result.state==='ok';
  }catch(err){toast(err.message||'Ошибка связи с S98');return false}finally{clearInterval(timer);busy=false;progress.close();status()}
