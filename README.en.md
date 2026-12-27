@@ -12,7 +12,7 @@ An unofficial desktop alternative to S98 Driver for the **JINGSU S98, USB revisi
 
 1. Save a separate copy of any existing key assignments and original media before switching. Close S98 Driver, including its tray process. No uninstall is required.
 2. Extract **S98-Studio-Windows-x64.zip**, keeping `S98 Studio.exe` next to `_internal`. You need [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download). Tested on Windows 10 x64.
-3. Use a USB data cable and wired mode. Start the EXE and look for **S98 · USB**. Bluetooth, the 2.4 GHz receiver and other hardware revisions are not supported.
+3. Use a USB data cable and wired mode. Start the EXE and look for **S98 · USB**. Release v1.0.0 is USB-only. Bluetooth and other keyboard revisions are not supported.
 4. Open **Градиенты** and select a preset. Editing and loading profiles do not write to the keyboard. Click **Записать подсветку на S98** to apply lighting, then **Записать** to confirm or **Отмена** to cancel. Keep the cable attached until completion.
 
 > [!WARNING]
@@ -30,6 +30,8 @@ An unofficial desktop alternative to S98 Driver for the **JINGSU S98, USB revisi
 | Тестер | Key counts, simultaneous presses and fast repeats. Only events delivered to the active tester by Windows are visible. |
 
 ![240 × 135 display editor in light mode](docs/display.png)
+
+**Development branch only:** 12 new two-colour gradients under **Градиенты → Дуэты**. Battery queries and built-in effects have been tested with the `2.4G Dongle` receiver (revision `0123`). The receiver does not identify the paired keyboard. Each wireless write requires separate consent. Per-key colour maps, key layers and display uploads over radio are experimental and tested with simulated HID only. Save your original files first. Missing acknowledgements stop the transfer without retry and can leave a partial write; use a USB cable to restore your saved data. Radio writes require 10% charge or more (30% for display uploads). Prefer USB for animations.
 
 The display accepts up to 80 output frames at 240 × 135. Codec support depends on WebView2. The screenshots show preview mode; USB requires the desktop EXE. The history lists successful Studio uploads. An optional read-only import can open local frames left by S98 Driver. Profiles and history live in `%LOCALAPPDATA%\S98 Studio` and are not part of the download.
 

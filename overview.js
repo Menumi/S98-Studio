@@ -11,7 +11,7 @@ function browserRead(){try{return JSON.parse(localStorage.getItem('S98.projects'
 function browserWrite(part){localStorage.setItem('S98.projects',JSON.stringify({...browserRead(),...part}))}
 function timeLabel(ref){return ref?`${ref.count} кадр. · ${(ref.ms/1000).toFixed(2)} с`:'Без экрана'}
 function buttons(root){
- root.innerHTML=`<div class="ov-top"><div><div class="eyebrow">JINGSU S98 &nbsp; / &nbsp; USB · ревизия 0104</div><h1 id="ov-title">Моя клавиатура</h1></div><div class="row"><button id="ov-last">Последняя запись</button><button id="ov-draft" aria-pressed="true">В редакторе</button></div></div>
+ root.innerHTML=`<div class="ov-top"><div><div class="eyebrow">JINGSU S98 &nbsp; / &nbsp; <span id="ov-connection">Редактор</span></div><h1 id="ov-title">Моя клавиатура</h1></div><div class="row"><button id="ov-last">Последняя запись</button><button id="ov-draft" aria-pressed="true">В редакторе</button></div></div>
  <div class="ov-layout"><div><section class="panel ov-left"><div class="ov-toolbar"><span class="eyebrow" id="ov-source">Предпросмотр</span><div><button id="ov-rgb">Изменить цвета</button><button id="ov-keys">Назначить клавиши</button></div></div><div class="ov-board"></div><div class="ov-meta"><span class="muted" id="ov-info"></span><span class="muted">Клавиша — назначение · дисплей — GIF</span></div></section>
  <div class="ov-shortcuts"><button data-open="rgb"><b>Подсветка</b><span class="muted" id="ov-colors"></span></button><button data-open="gif"><b>Экран</b><span class="muted" id="ov-clip"></span></button><button data-open="remap"><b>Назначения</b><span class="muted" id="ov-count"></span></button></div></div>
  <aside class="panel ov-profiles"><h2>Мои профили</h2><button id="new-profile">+ Сохранить из редакторов</button><p class="muted ov-empty">Соберите подсветку, оба слоя клавиш и анимацию в один профиль.</p><div id="profile-list"></div><div id="profile-controls" hidden><button id="profile-load">Открыть в редакторах</button><div class="ov-actions"><button id="profile-replace">Обновить</button><button id="profile-delete">Удалить</button></div><hr><button class="primary" id="profile-send">Записать на S98…</button><p id="profile-status" class="muted">Сначала выберите, какие части записать.</p></div></aside></div>`;
@@ -139,7 +139,7 @@ window.mountWorkspace=({send,modes})=>{
   }catch(e){$('#profile-note').textContent=e.message||'Не удалось сохранить профиль'}finally{$('#profile-ok').disabled=false}
  });
  $('#profile-load').onclick=guarded(async()=>{
-  await flush();const doc=data.profiles[active];await restore(doc);version++;await flush(true);view='draft';render();toast(doc.clip?'Профиль открыт. Записи по USB не было.':'Цвета и клавиши открыты. Экран не изменён.');
+  await flush();const doc=data.profiles[active];await restore(doc);version++;await flush(true);view='draft';render();toast(doc.clip?'Профиль открыт. Настройки на клавиатуре не изменились.':'Цвета и клавиши открыты. Экран не изменён.');
  });
  const components=[['rgb','Подсветка'],['base','Основной слой'],['fn','Слой Fn'],['gif','Экран']];
  $('#profile-send').onclick=()=>{

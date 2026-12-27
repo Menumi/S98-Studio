@@ -1,6 +1,7 @@
 """S98 receiver 0123 only. Never send USB feature reports to this interface."""
 
 from contextlib import contextmanager
+from time import sleep
 
 import hid
 
@@ -81,6 +82,58 @@ def charge(dev):
     if not 1 <= level <= 100:
         raise OSError("Приёмник не сообщил уровень заряда.")
     return level
+
+
+def _table(code, table):
+    if len(table) != 576 or table[-2:] != b"\xaa\x55":
+        raise ValueError("Неверная таблица S98.")
+    for index, offset in enumerate(range(0, len(table), 28)):
+        part = table[offset : offset + 28]
+        yield bytes((code, len(part), index)) + part
+
+
+def key_packets(layer, mapping):
+    from keymap import layer_table
+
+    data = layer_table(layer, mapping)
+    return list(_table({"base": 0x10, "fn": 0x12}[layer], data))
+
+
+def rgb_packets(colors):
+    from protocol import rgb_table
+
+    table = rgb_table(colors)
+    custom = bytes.fromhex("05 10 00 80 00 00 00 00 00 00 00 00 05 00 00 00 00 aa 55")
+    return [custom, *_table(0x14, table)]
+
+
+def lcd_packets(frames):
+    from protocol import lcd_image
+
+    # The receiver counts 28-byte fragments, not the wired 4096-byte pages.
+    image = lcd_image(frames)
+    image.extend(b"\xff" * (-len(image) % 28))
+    count = len(image) // 28
+    packets = [bytes.fromhex("7f 03 00 01") + count.to_bytes(3, "little")]
+    for i in range(count):
+        seq = bytes([0x80 | (i >> 16), i & 255, (i >> 8) & 255])
+        packets.append(seq + image[28 * i : 28 * i + 28])
+    return packets
+
+
+def transfer(dev, packets, progress):
+    total = len(packets)
+    progress(0, total)
+    for i, payload in enumerate(packets, 1):
+        try:
+            _exchange(dev, payload)
+        except OSError as err:
+            raise OSError(
+                f"Нет подтверждения блока {i} из {total}. Данные могли записаться частично. Проверьте S98. Для восстановления используйте USB."
+            ) from err
+        progress(i, total)
+        if i < total:
+            sleep(0.002)
 
 
 def set_effect(dev, data):

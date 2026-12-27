@@ -54,7 +54,7 @@ def entry(action):
     raise ValueError("Неизвестный код клавиши или сочетания")
 
 
-def layer_plan(layer, mapping):
+def layer_table(layer, mapping):
     if (
         layer not in ("base", "fn")
         or not isinstance(mapping, dict)
@@ -73,6 +73,11 @@ def layer_plan(layer, mapping):
         offset = 4 * int(index)
         table[offset : offset + 4] = entry(value)
     table[-2:] = b"\xaa\x55"
+    return bytes(table)
+
+
+def layer_plan(layer, mapping):
+    table = layer_table(layer, mapping)
     return [
         _cmd(0x18),
         _cmd(LAYERS[layer], 9),

@@ -67,13 +67,15 @@ async function status(){if(!api())return;try{
   device.textContent=s.usb?'S98  ·  USB':rf?'Приёмник · 2,4 ГГц':'Нет связи с S98';
   device.classList.toggle('usb',!!s.usb||rf);
   charge.hidden=!rf;
+  const label=$('#ov-connection');
+  if(label)label.textContent=rf?'2,4 ГГц · бета':s.usb?'USB · ревизия 0104':'Редактор';
   if(!rf||Date.now()-lastCharge>120000)showCharge();
   $('#send-effect').textContent=rf?'Применить по 2,4 ГГц':'Включить на клавиатуре';
  }
- if(busy&&s.busy&&s.progress[1]){if(!progress.open)progress.showModal();const [i,n]=s.progress;$('progress').max=n;$('progress').value=i;$('#count').textContent=`${Math.round(i/n*100)} %   ·   ${i} / ${n}`}
+ if(busy&&s.busy&&s.progress[1]){if(!progress.open)progress.showModal();const [i,n]=s.progress;$('progress').max=n;$('progress').value=i;$('#count').textContent=`${Math.floor(i/n*100)} %   ·   ${i} / ${n}`}
  }catch{device.textContent='Нет связи';charge.hidden=true;device.classList.remove('usb')}}
 async function send(action,payload){
- if(!api()){toast('Для записи по USB откройте S98 Studio.exe в Windows.');return false}
+ if(!api()){toast('Для записи откройте S98 Studio.exe в Windows.');return false}
  if(busy)return false;
  busy=true;let timer;
  try{
@@ -83,12 +85,13 @@ async function send(action,payload){
   toast('Подключение изменилось. Проверьте режим связи и нажмите ещё раз.');return false
  }
  if(!connection.usb){
-  if(!connection.radio||action!=='effect'){
-   toast(connection.radio?'По 2,4 ГГц доступны эффекты и заряд. Для этой операции подключите S98 по USB.':'Подключите S98 по USB или через приёмник 2,4 ГГц.');return false
-  }
-  result=await api().radio_effect(payload);
+  if(!connection.radio){toast('Подключите S98 по USB или через приёмник 2,4 ГГц.');return false}
+  progress.querySelector('p').textContent='2,4 ГГц · Не отключайте приёмник и не переводите ПК в сон.';
+  timer=setInterval(status,300);
+  result=action==='effect'?await api().radio_effect(payload):await api().radio_apply(action,payload);
   if(result.state!=='cancel')showCharge(result.charge);
  }else{
+  progress.querySelector('p').textContent='Не отсоединяйте USB-кабель.';
   timer=setInterval(status,450);result=await api().apply(action,payload);
  }
  if(result.state==='ok')window.dispatchEvent(new CustomEvent('studio-sent',{detail:{action,payload}}));

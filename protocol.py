@@ -48,7 +48,7 @@ def _light(mode):
     return [_cmd(0x18), _cmd(0x13, 1), _data(mode), _cmd(2), _cmd(0xF0)]
 
 
-def rgb_plan(colors):
+def rgb_table(colors):
     if not isinstance(colors, dict) or set(colors) != set(map(str, LEDS)):
         raise ValueError("Неполная схема S98")
     table = bytearray(576)
@@ -58,6 +58,11 @@ def rgb_plan(colors):
             raise ValueError("Неверный цвет")
         table[i * 4 : i * 4 + 4] = bytes([i]) + bytes.fromhex(color[1:])
     table[-2:] = b"\xaa\x55"
+    return bytes(table)
+
+
+def rgb_plan(colors):
+    table = rgb_table(colors)
     mode = bytearray(64)
     mode[0], mode[9], mode[14:16] = 0x80, 5, b"\xaa\x55"
     return (
@@ -68,7 +73,7 @@ def rgb_plan(colors):
     )
 
 
-def lcd_plan(frames):
+def lcd_image(frames):
     import base64
 
     if not isinstance(frames, list) or not 1 <= len(frames) <= 80:
@@ -91,6 +96,11 @@ def lcd_plan(frames):
         for r, g, b in zip(pixels[::3], pixels[1::3], pixels[2::3]):
             image.append(((g & 28) << 3) | (b >> 3))
             image.append((r & 248) | (g >> 5))
+    return image
+
+
+def lcd_plan(frames):
+    image = lcd_image(frames)
     image.extend(b"\xff" * (-len(image) % 4096))
     return (
         [_cmd(0x18), _cmd(0x72, len(image) // 4096, 1)]

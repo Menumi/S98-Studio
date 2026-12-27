@@ -575,6 +575,27 @@
     { name: 'Неон', stops: [{ pos: 0, color: '#07100b' }, { pos: 0.6, color: '#0e8a5f' }, { pos: 1, color: '#3dffb0' }], angle: 135, radial: false },
   ];
 
+  const classicCount = PRESETS.length;
+  // Hold each end over whole keys, not just the corners of the keyboard.
+  const duos = [
+    ['Синтвейв', '#00eaff', '#ff168b', 0],
+    ['Полярис', '#6633ff', '#00ff9a', 28],
+    ['Манго', '#ff2973', '#ffdb00', 325],
+    ['Лагуна', '#0045ff', '#13ff9d', 345],
+    ['Сакура', '#ff82ae', '#7420ff', 0, 'mirror'],
+    ['Искра', '#ffb600', '#ff144d', 0, 'radial'],
+    ['Кобальт', '#153bff', '#ff7021', 17],
+    ['Лайм', '#c4ff00', '#009aff', 50],
+    ['Плазма', '#ff134a', '#5a18ff', 340],
+    ['Аркада', '#f800ff', '#54ff24', 0],
+    ['Комета', '#00faff', '#5120ff', 0, 'radial'],
+    ['Карнавал', '#9125ff', '#ffcd20', 0, 'mirror']
+  ];
+  for(const [name,a,b,angle,shape] of duos){
+    PRESETS.push({name,angle,radial:shape==='radial',mirror:shape==='mirror',
+      stops:[{pos:0.19,color:a},{pos:0.81,color:b}]});
+  }
+
   var OFF_BG = '#15181c';
 
   function toast(text) {
@@ -647,6 +668,15 @@
     left.appendChild(presetRow);
 
     /* --- галерея миниатюр --- */
+    const groups = el('div','rgb-groups');
+    groups.setAttribute('role','group');groups.setAttribute('aria-label','Подборка градиентов');
+    let category='duo', appliedPreset=presetSel.value;
+    const presetGroup=value=>value.startsWith('user:')?'mine':Number(value)<classicCount?'classic':'duo';
+    for(const [id,title] of [['duo','Дуэты'],['classic','Классика'],['mine','Мои']]){
+      const tab=button(title,'rgb-group');tab.dataset.gallery=id;
+      tab.onclick=()=>{category=id;renderGallery()};groups.appendChild(tab);
+    }
+    left.appendChild(groups);
     var gallery = el('div', 'rgb-gallery');
     left.appendChild(gallery);
     function applyPreset(pr) {
@@ -673,14 +703,23 @@
       } catch (err) { /* нет библиотеки — только встроенные пресеты */ }
       gallery.textContent = '';
       var items = PRESETS.concat(personal);
-      gallery.hidden = !items.length;
+      if(category==='mine'&&!personal.length)category='duo';
+      for(const tab of groups.children){
+        tab.setAttribute('aria-pressed',String(tab.dataset.gallery===category));
+        tab.disabled=tab.dataset.gallery==='mine'&&!personal.length;
+      }
+      gallery.scrollTop=0;
       items.forEach(function (item, idx) {
+        if(category!==(idx<classicCount?'classic':idx<PRESETS.length?'duo':'mine'))return;
         var b = button('', 'rgb-gallery-item');
         b.type = 'button';
         b.title = item.name;
         b.dataset.idx = String(idx);
         var thumb = el('div', 'rgb-thumb');
-        var p = item.params ? Object.assign({}, item.params) : { stops: item.stops, angle: item.angle, radial: item.radial };
+        b.dataset.value=idx<PRESETS.length?String(idx):'user:'+item.name;
+        b.setAttribute('aria-pressed',String(b.dataset.value===presetSel.value));
+        var p = {...(item.params||item)};
+        if(!p.radial&&!p.conic)p.angle=((p.angle||0)+90)%360;
         if (!p.stops) p.stops = item.stops;
         thumb.style.background = RgbCore.gradientCss(p);
         b.appendChild(thumb);
@@ -692,7 +731,21 @@
         gallery.appendChild(b);
       });
     }
-    window.addEventListener('presets-updated', renderGallery);
+    function markPreset(){
+      for(const card of gallery.children){
+        const active=card.dataset.value===presetSel.value;
+        card.setAttribute('aria-pressed',String(active));
+        if(active && gallery.clientHeight){
+          const top=card.getBoundingClientRect().top-gallery.getBoundingClientRect().top;
+          if(top<0||top+card.offsetHeight>gallery.clientHeight)gallery.scrollTop+=top;
+        }
+      }
+    }
+    window.addEventListener('presets-updated',()=>{
+      appliedPreset=presetSel.value;
+      if(appliedPreset.startsWith('user:'))category='mine';
+      renderGallery();markPreset();
+    });
 
     const savePreset=button('Сохранить в пресеты'),delPreset=button('Удалить');
     savePreset.id='save-preset';delPreset.id='delete-preset';delPreset.hidden=true;
@@ -1034,6 +1087,8 @@
 
     /* ---------- синхронизация контролов ---------- */
     function syncControls() {
+      appliedPreset=presetSel.value;
+      markPreset();
       delPreset.hidden=!presetSel.value.startsWith('user:');
       renderStops();
       angle.value = String(state.params.angle);
@@ -1064,7 +1119,7 @@
         baseMap: Object.assign({}, state.baseMap),
         params: JSON.parse(JSON.stringify(state.params)),
         layers: JSON.parse(JSON.stringify(state.layers)),
-        dirty: state.dirty, original, referenceBrightness, preset:presetSel.value, selected:[...state.selected],
+        dirty: state.dirty, original, referenceBrightness, preset:appliedPreset, selected:[...state.selected],
         targetAll: state.targetAll,
       });
       if (state.undo.length > 40) state.undo.shift();
@@ -1088,6 +1143,7 @@
       referenceBrightness = snap.referenceBrightness;
       state.selected = new Set(snap.selected);
       presetSel.value = snap.preset;
+      if(presetSel.value){category=presetGroup(presetSel.value);renderGallery()}
       state.params = snap.params;
       state.layers = Array.isArray(snap.layers) ? JSON.parse(JSON.stringify(snap.layers)) : [];
       state.dirty = snap.dirty;
@@ -1122,7 +1178,10 @@
 
     /* ---------- события ---------- */
     presetSel.addEventListener('change', function () {
-      if(presetSel.value.startsWith('user:'))return;
+      const next=presetGroup(presetSel.value);
+      if(category!==next){category=next;renderGallery()}
+      markPreset();
+      if(next==='mine')return;
       applyPreset(PRESETS[Number(presetSel.value)] || PRESETS[0]);
       emitEdit();
     });
@@ -1494,7 +1553,7 @@
         mirror: false,
         brightness: 1,
       };
-      presetSel.value = '0';state.layers=[];renderLayers();
+      presetSel.value = '0';category='classic';renderGallery();state.layers=[];renderLayers();
       syncControls();
       renderKeys();
       emitEdit();

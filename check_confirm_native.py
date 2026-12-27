@@ -112,8 +112,40 @@ def run():
                     'document.getElementById("radio-charge").textContent.includes("100")'
                 )
                 assert len(fake.tx) == 2 and fake.tx[-1][1:4] == bytes.fromhex("051000")
+                from test_radio_tables import ack, table_acks
+
+                def apply_mock(script, replies, title):
+                    fake.tx.clear()
+                    fake.replies = Receiver().replies + replies
+                    js(
+                        "window.checkedRadio=null;"
+                        + script
+                        + ".then(v=>window.checkedRadio=v);void 0"
+                    )
+                    until(show)
+                    assert title in js(
+                        'document.getElementById("usb-title").textContent'
+                    )
+                    assert not fake.tx
+                    js('document.getElementById("usb-yes").click()')
+                    until("window.checkedRadio===true")
+                    assert not fake.replies
+
+                apply_mock(
+                    "sendRgb(rgbStudio.snapshot().map)",
+                    [ACK] + table_acks(0x14),
+                    "градиент",
+                )
+                apply_mock('sendLayer("fn",{"58":"mute"})', table_acks(0x12), "Fn")
+                with patch("radio.sleep", return_value=None):
+                    apply_mock(
+                        'sendGif([{ms:60,rgb:"A".repeat(129600)}],"demo")',
+                        [ack(bytes.fromhex("7f0300"))]
+                        + [ack(bytes([0x80, i & 255, i >> 8])) for i in range(2324)],
+                        "анимацию",
+                    )
             print(
-                "WebView2: USB confirmation preferences, radio cancel, confirm and charge passed (mock HID)"
+                "WebView2: USB confirmation preferences, radio consent, charge, RGB, Fn and screen passed (mock HID)"
             )
         except Exception:
             errors.append(traceback.format_exc())

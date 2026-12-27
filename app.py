@@ -7,6 +7,7 @@ from queue import Empty, Queue
 
 import webview
 
+import keymap
 import radio
 from keymap import validate_profile
 from legacy import Legacy
@@ -121,8 +122,75 @@ class Api(Service, Library, Workspace, Legacy):
         if self._smoke or not self._lock.acquire(False):
             return dict(state="cancel")
         try:
+            self._status = (0, 0)
             with exclusive(), radio.opened(radio.receiver()) as dev:
                 return dict(state="ok", charge=radio.charge(dev))
+        except Exception as err:
+            return dict(state="error", message=str(err))
+        finally:
+            self._lock.release()
+
+    def radio_apply(self, action, payload):
+        if self._smoke or not self._lock.acquire(False):
+            return dict(state="cancel")
+        try:
+            self._status = (0, 0)
+            if action == "rgb":
+                packets = radio.rgb_packets(payload)
+                title = "Записать градиент по радио?"
+                details = "Будут заменены цвета всех 96 клавиш."
+            elif (
+                action == "keys"
+                and isinstance(payload, dict)
+                and set(payload) == {"layer", "map"}
+            ):
+                layer, mapping = payload["layer"], payload["map"]
+                packets = radio.key_packets(layer, mapping)
+                name = "Основной" if layer == "base" else "Fn"
+                title = f"Записать слой «{name}» по радио?"
+                details = (
+                    f"Весь слой будет заменён. Назначений: {len(mapping)}, отключено: {list(mapping.values()).count('off')}. "
+                    "Остальные назначения будут сброшены."
+                    if mapping
+                    else "Пустой слой: сброс всех его назначений."
+                )
+                details += " Другой слой не изменится. Перед записью сохраните текущую раскладку отдельным файлом."
+            elif action == "gif" and isinstance(payload, dict):
+                frames = payload.get("frames")
+                clip_name = str(payload.get("name") or "Экран S98")[:150]
+                packets = radio.lcd_packets(frames)
+                title = "Заменить анимацию по радио?"
+                details = (
+                    f"Кадров: {len(frames)}. Блоков: {len(packets) - 1}. Предыдущая анимация будет удалена, считать её обратно нельзя.\n\n"
+                    "Передача может занять около минуты на кадр и дольше. Не отключайте приёмник и не переводите ПК в сон. Для длинных роликов используйте USB. Требуется заряд от 30 %."
+                )
+            else:
+                raise ValueError("Неподдерживаемая операция.")
+            path = radio.receiver()
+            if not path:
+                raise OSError("Не найден единственный совместимый приёмник S98.")
+            message = (
+                "Экспериментальный режим. Убедитесь, что к приёмнику подключена именно JINGSU S98 ревизии 0104.\n\n"
+                + details
+            )
+            if self._ask_radio(title, message) != "once":
+                return dict(state="cancel")
+            with exclusive(), radio.opened(path) as dev:
+                level = radio.charge(dev)
+                if level < (30 if action == "gif" else 10):
+                    raise OSError("Недостаточно заряда. Подключите S98 кабелем.")
+                radio.transfer(dev, packets, self._progress)
+            message = "Приёмник подтвердил все блоки. Проверьте клавиатуру."
+            try:
+                if action == "keys":
+                    keymap.remember(layer, mapping)
+                elif action == "gif":
+                    record(clip_name, frames)
+                else:
+                    note_light(action, payload)
+            except Exception:
+                message = "Передача подтверждена, но локальная копия не сохранена."
+            return dict(state="ok", charge=level, message=message)
         except Exception as err:
             return dict(state="error", message=str(err))
         finally:
