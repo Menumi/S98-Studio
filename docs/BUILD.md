@@ -12,6 +12,7 @@ npm run build
 .venv\Scripts\python.exe -m pytest -q
 npm test
 npm run smoke
+node duos-check.cjs
 build.cmd
 ```
 
@@ -27,7 +28,7 @@ build.cmd
 .venv\Scripts\python.exe check_media_native.py
 ```
 
-These checks use temporary profiles and simulated USB transfers. Only `media_fixtures.py` needs FFmpeg with libx264 on PATH, to generate a synthetic video. FFmpeg is not needed by users. `"dist\S98 Studio\S98 Studio.exe" --check` starts the packaged UI with writes blocked and creates `S98 Studio.check.json` next to the executable. Do not include the report in a release.
+These checks use temporary profiles and simulated USB and 2.4 GHz transfers. `node duos-check.cjs` checks the 12 two-colour presets on the 96-key layout, gallery navigation, undo and redo. Passing the simulated HID tests does not establish hardware support. Only `media_fixtures.py` needs FFmpeg with libx264 on PATH, to generate a synthetic video. FFmpeg is not needed by users. `"dist\S98 Studio\S98 Studio.exe" --check` starts the packaged UI with writes blocked and creates `S98 Studio.check.json` next to the executable. Do not include the report in a release.
 
 ## Устройство / Device guard
 
