@@ -32,6 +32,6 @@ These checks use temporary profiles and simulated USB and 2.4 GHz transfers. `no
 
 ## Устройство / Device guard
 
-`protocol.py` checks revision 0104, descriptors and both HID interfaces. `keymap.py` and `protocol.py` prepare reports. `transport.py` handles exclusive writes and acknowledgements. `app.py` provides the WebView2 bridge. Never relax the device filter to try another keyboard. Reproduce changes with mocks before testing on hardware.
+`protocol.py` checks revision 0104, descriptors and both HID interfaces. `keymap.py` and `protocol.py` prepare reports. `transport.py` handles exclusive access and USB acknowledgements. `radio.py` validates the revision 0123 receiver and uses a separate HID protocol. A receiver cannot identify the paired keyboard. Wireless writes require fresh consent even when USB prompts are disabled. `app.py` provides the WebView2 bridge. Never relax the device filter to try another keyboard. Reproduce changes with mocks before testing on hardware.
 
 The local library is separate from application files. A clean checkout must never contain a profile, database, USB permission, backup, source media or a device dump. For releases, package only `S98 Studio.exe` and its runtime folder from a clean build. Keep `LICENSE` and `THIRD_PARTY_NOTICES.txt` in `_internal`. Recheck the extracted archive and provide a SHA-256 digest.
